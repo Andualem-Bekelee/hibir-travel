@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Camera, ImagePlus, RefreshCw, Trash2, X } from 'lucide-react';
-import { uploadImageFile } from '../../lib/api';
+import { resolveApiUrl, uploadImageFile } from '../../lib/api';
 
 interface ImageUploadFieldProps {
   label: string;
@@ -199,7 +199,7 @@ export function ImageUploadField({
           <div className="flex w-full items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <img
-                src={value}
+                src={resolveApiUrl(value)}
                 alt={label}
                 referrerPolicy="no-referrer"
                 className="h-14 w-20 shrink-0 rounded border border-line-strong bg-surface-elevated object-cover"

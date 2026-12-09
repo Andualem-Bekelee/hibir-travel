@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { MessageSquarePlus, Plus, Search, Trash2 } from 'lucide-react';
 import type { Customer } from '../types/erp';
-import { apiDelete, apiPatch, apiPost, formatCurrency } from '../lib/api';
+import { apiDelete, apiPatch, apiPost, formatCurrency, resolveApiUrl } from '../lib/api';
 import { Modal, SlideOver } from './ui/Modal';
 import { StatusText } from './ui/StatusText';
 import { ImageUploadField } from './ui/ImageUploadField';
@@ -509,7 +509,7 @@ export function CrmView({ customers, onReload }: CrmViewProps) {
                   </button>
                 </div>
                 <img
-                  src={selectedCustomer.idDocumentImageUrl}
+                  src={resolveApiUrl(selectedCustomer.idDocumentImageUrl)}
                   alt={`${selectedCustomer.fullName} ID or Passport`}
                   referrerPolicy="no-referrer"
                   className="h-32 w-full rounded border border-line object-cover bg-surface"
@@ -579,7 +579,7 @@ export function CrmView({ customers, onReload }: CrmViewProps) {
         {previewDoc && (
           <div className="space-y-4">
             <img
-              src={previewDoc.url}
+              src={resolveApiUrl(previewDoc.url)}
               alt={previewDoc.title}
               referrerPolicy="no-referrer"
               className="max-h-[65vh] w-full rounded-md border border-line object-contain bg-surface-alt"

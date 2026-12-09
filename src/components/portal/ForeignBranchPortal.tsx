@@ -19,6 +19,7 @@ import {
   foreignGet,
   foreignPatch,
   foreignPost,
+  resolveApiUrl,
   setForeignBranchToken,
   uploadForeignImageDataUrl,
   uploadForeignImageFile,
@@ -555,7 +556,7 @@ export default function ForeignBranchPortal({
                                   className="shrink-0 overflow-hidden rounded-lg border border-line-strong bg-surface-elevated transition-transform hover:scale-105"
                                 >
                                   <img
-                                    src={c.idDocumentImageUrl}
+                                    src={resolveApiUrl(c.idDocumentImageUrl)}
                                     alt={c.fullName}
                                     referrerPolicy="no-referrer"
                                     className="h-9 w-9 object-cover"
@@ -1083,7 +1084,7 @@ export default function ForeignBranchPortal({
             </div>
             <div className="mt-3 overflow-hidden rounded-xl border border-line bg-black">
               <img
-                src={previewImage.url}
+                src={resolveApiUrl(previewImage.url)}
                 alt={previewImage.title}
                 referrerPolicy="no-referrer"
                 className="max-h-[65vh] w-full object-contain"

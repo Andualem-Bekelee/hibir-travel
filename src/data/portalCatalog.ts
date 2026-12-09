@@ -1,4 +1,5 @@
 import type { PortalHotelSummary, PortalTourPackage } from '../types/erp';
+import { resolveApiUrl } from '../lib/api';
 
 export const HERO_IMAGE = '/src/assets/images/hero_ethiopia_panorama_1796114380560.jpg';
 
@@ -106,7 +107,7 @@ export function getPackageImage(pkg: Pick<PortalTourPackage, 'id' | 'name' | 'de
 }
 
 export function getHotelImage(hotel: Pick<PortalHotelSummary, 'id' | 'name' | 'city' | 'imageUrl'>): string {
-  if (hotel.imageUrl) return hotel.imageUrl;
+  if (hotel.imageUrl) return resolveApiUrl(hotel.imageUrl);
   const hay = `${hotel.id} ${hotel.name} ${hotel.city}`.toLowerCase();
   if (hay.includes('lalibela')) return PORTAL_IMAGES.lalibela;
   if (hay.includes('bahir dar')) return PORTAL_IMAGES.bahirdar;

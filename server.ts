@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import crypto from 'crypto';
+import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -41,8 +42,15 @@ import {
   resolveEmployeePermissions,
 } from './src/lib/rbac.ts';
 
-const PORT = 3000;
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
+const configuredSessionSecret = process.env.SESSION_SECRET?.trim();
+const SESSION_SECRET = configuredSessionSecret || crypto.randomBytes(32).toString('hex');
+const FRONTEND_ORIGINS = new Set(
+  (process.env.FRONTEND_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
 
 function sanitizeValue(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -89,7 +97,6 @@ function sanitizeUploadUrl(val: unknown): string | undefined {
   return SAFE_UPLOAD_URL_RE.test(s) ? s : undefined;
 }
 
-const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 
 interface StaffRequest extends Request {
@@ -804,11 +811,34 @@ async function computeDashboard(): Promise<DashboardSummary> {
 }
 
 async function startServer() {
+  const port = Number(process.env.PORT?.trim() || 3000);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT must be a valid TCP port number.');
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    if (!configuredSessionSecret || configuredSessionSecret.length < 32) {
+      throw new Error('SESSION_SECRET must be configured with at least 32 characters in production.');
+    }
+    if (FRONTEND_ORIGINS.size === 0) {
+      throw new Error('FRONTEND_ORIGINS must contain at least one allowed website origin in production.');
+    }
+  }
+
   const repoInfo = await db.init();
   console.log(`Hibir Travel ERP datastore ready (${repoInfo.mode})`);
 
   const app = express();
   app.use(express.json({ limit: '5mb' }));
+  app.use(
+    '/api',
+    cors({
+      origin: (origin, callback) => callback(null, !origin || FRONTEND_ORIGINS.has(origin)),
+      methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Authorization', 'Content-Type'],
+      optionsSuccessStatus: 204,
+    })
+  );
   app.use('/api', (req, res, next) => {
     void enforceApiPermissions(req as StaffRequest, res, next).catch(next);
   });
@@ -2795,8 +2825,8 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Hibir Travel ERP running at http://localhost:${PORT}`);
+  app.listen(port, '0.0.0.0', () => {
+    console.log(`Hibir Travel ERP running on port ${port}`);
   });
 }
 

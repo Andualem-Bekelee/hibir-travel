@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Building2, Plus } from 'lucide-react';
 import type { FlightBooking, Hotel, HotelReservation } from '../types/erp';
-import { apiPatch, apiPost, formatCurrency } from '../lib/api';
+import { apiPatch, apiPost, formatCurrency, resolveApiUrl } from '../lib/api';
 import { Modal } from './ui/Modal';
 import { StatusText } from './ui/StatusText';
 import { ImageUploadField } from './ui/ImageUploadField';
@@ -154,7 +154,7 @@ export function HotelsView({ hotels, reservations, flights = [], onReload }: Hot
                   className="shrink-0 overflow-hidden rounded border border-line-strong hover:border-accent focus:outline-none"
                 >
                   <img
-                    src={hotel.imageUrl}
+                    src={resolveApiUrl(hotel.imageUrl)}
                     alt={hotel.name}
                     referrerPolicy="no-referrer"
                     className="h-12 w-16 object-cover bg-surface-elevated"
@@ -226,7 +226,7 @@ export function HotelsView({ hotels, reservations, flights = [], onReload }: Hot
                           className="shrink-0 overflow-hidden rounded border border-line-strong hover:border-accent focus:outline-none"
                         >
                           <img
-                            src={res.roomImageUrl}
+                            src={resolveApiUrl(res.roomImageUrl)}
                             alt={`${res.hotelName} ${res.roomType} room`}
                             referrerPolicy="no-referrer"
                             className="h-10 w-14 object-cover bg-surface-elevated"
@@ -557,7 +557,7 @@ export function HotelsView({ hotels, reservations, flights = [], onReload }: Hot
         {previewImage && (
           <div className="space-y-4">
             <img
-              src={previewImage.url}
+              src={resolveApiUrl(previewImage.url)}
               alt={previewImage.title}
               referrerPolicy="no-referrer"
               className="max-h-[65vh] w-full rounded-md border border-line object-contain bg-surface-alt"

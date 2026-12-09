@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, RotateCcw } from 'lucide-react';
 import type { FlightBooking } from '../types/erp';
-import { apiPatch, apiPost, formatCurrency } from '../lib/api';
+import { apiPatch, apiPost, formatCurrency, resolveApiUrl } from '../lib/api';
 import { Modal } from './ui/Modal';
 import { StatusText } from './ui/StatusText';
 import { ImageUploadField } from './ui/ImageUploadField';
@@ -419,7 +419,7 @@ export function FlightsView({ flights, onReload }: FlightsViewProps) {
         {previewDoc && (
           <div className="space-y-4">
             <img
-              src={previewDoc.url}
+              src={resolveApiUrl(previewDoc.url)}
               alt={previewDoc.title}
               referrerPolicy="no-referrer"
               className="max-h-[65vh] w-full rounded-md border border-line object-contain bg-surface-alt"

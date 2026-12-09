@@ -38,8 +38,15 @@ class ErpRepository {
         await this.seedMongoIfEmpty();
         return { mode: 'mongodb' };
       } catch (err) {
+        if (process.env.NODE_ENV === 'production') {
+          throw new Error('MongoDB initialization failed in production; refusing local-file fallback.');
+        }
         console.warn('MongoDB connection unavailable, switching to persistent local store:', err instanceof Error ? err.message : err);
       }
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('MONGODB_URI must be configured in production; local-file storage is not durable on Render.');
     }
 
     this.useMongo = false;

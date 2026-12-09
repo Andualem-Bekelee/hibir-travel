@@ -1,5 +1,14 @@
 let authToken = '';
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+
+export function resolveApiUrl(url: string): string {
+  if (/^[a-z][a-z\d+.-]*:/i.test(url) || url.startsWith('//')) return url;
+  const path = url.startsWith('/') ? url : `/${url}`;
+  if (path !== '/api' && !path.startsWith('/api/')) return url;
+  return `${API_BASE_URL}${path}`;
+}
+
 export function setAuthToken(token: string): void {
   authToken = token;
 }
@@ -17,7 +26,7 @@ function authHeaders(extra?: Record<string, string>): Record<string, string> {
 }
 
 export async function apiGet<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers: authHeaders() });
+  const res = await fetch(resolveApiUrl(url), { headers: authHeaders() });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error((body as { error?: string }).error || `Request failed (${res.status})`);
@@ -26,7 +35,7 @@ export async function apiGet<T>(url: string): Promise<T> {
 }
 
 export async function apiPost<T>(url: string, data: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     method: 'POST',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
@@ -39,7 +48,7 @@ export async function apiPost<T>(url: string, data: unknown): Promise<T> {
 }
 
 export async function apiPut<T>(url: string, data: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     method: 'PUT',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
@@ -52,7 +61,7 @@ export async function apiPut<T>(url: string, data: unknown): Promise<T> {
 }
 
 export async function apiPatch<T>(url: string, data: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     method: 'PATCH',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
@@ -65,7 +74,7 @@ export async function apiPatch<T>(url: string, data: unknown): Promise<T> {
 }
 
 export async function apiDelete(url: string): Promise<void> {
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     method: 'DELETE',
     headers: authHeaders(),
   });
@@ -153,7 +162,7 @@ function customerHeaders(extra?: Record<string, string>): Record<string, string>
 }
 
 export async function portalGet<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers: customerHeaders() });
+  const res = await fetch(resolveApiUrl(url), { headers: customerHeaders() });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error((body as { error?: string }).error || `Request failed (${res.status})`);
@@ -162,7 +171,7 @@ export async function portalGet<T>(url: string): Promise<T> {
 }
 
 export async function portalPost<T>(url: string, data: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     method: 'POST',
     headers: customerHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
@@ -175,7 +184,7 @@ export async function portalPost<T>(url: string, data: unknown): Promise<T> {
 }
 
 export async function portalPatch<T>(url: string, data: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     method: 'PATCH',
     headers: customerHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
@@ -206,7 +215,7 @@ function foreignBranchHeaders(extra?: Record<string, string>): Record<string, st
 }
 
 export async function foreignGet<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers: foreignBranchHeaders() });
+  const res = await fetch(resolveApiUrl(url), { headers: foreignBranchHeaders() });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error((body as { error?: string }).error || `Request failed (${res.status})`);
@@ -215,7 +224,7 @@ export async function foreignGet<T>(url: string): Promise<T> {
 }
 
 export async function foreignPost<T>(url: string, data: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     method: 'POST',
     headers: foreignBranchHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
@@ -228,7 +237,7 @@ export async function foreignPost<T>(url: string, data: unknown): Promise<T> {
 }
 
 export async function foreignPatch<T>(url: string, data: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     method: 'PATCH',
     headers: foreignBranchHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
