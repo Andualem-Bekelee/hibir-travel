@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type {
   Branch,
@@ -32,6 +32,7 @@ import type {
 } from '../types/erp';
 import { apiGet, apiPost, setAuthToken } from '../lib/api';
 import { DEFAULT_ROLE_TEMPLATES } from '../lib/rbac';
+import { DEMO_MODE, DEMO_STAFF_USER } from '../lib/demoMode';
 import { CrmView } from './CrmView';
 import { DashboardView } from './DashboardView';
 import { ExtensionsView } from './ExtensionsView';
@@ -61,6 +62,9 @@ export default function ErpWorkspace({ onBackToWebsite, onOpenForeignBranch }: E
   const [isPreviewingStaff, setIsPreviewingStaff] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
   const [sessionError, setSessionError] = useState('');
+  const [demoUsername, setDemoUsername] = useState('');
+  const [demoPassword, setDemoPassword] = useState('');
+  const [demoLoginError, setDemoLoginError] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [dashboard, setDashboard] = useState<DashboardSummary | null>(null);
@@ -184,6 +188,10 @@ export default function ErpWorkspace({ onBackToWebsite, onOpenForeignBranch }: E
   }, []);
 
   const bootstrapSession = useCallback(async () => {
+    if (DEMO_MODE) {
+      setLoading(false);
+      return;
+    }
     setSessionError('');
     try {
       const boot = await apiPost<{
@@ -206,6 +214,20 @@ export default function ErpWorkspace({ onBackToWebsite, onOpenForeignBranch }: E
       setLoading(false);
     }
   }, [loadPermittedData]);
+
+  const handleDemoLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setDemoLoginError('');
+    if (demoUsername !== 'admin' || demoPassword !== 'admin') {
+      setDemoLoginError('Invalid demo credentials.');
+      return;
+    }
+    setAuthToken('demo-staff-session');
+    setCurrentUser(DEMO_STAFF_USER);
+    setSwitcherList([]);
+    setSessionReady(true);
+    await loadPermittedData(DEMO_STAFF_USER.permissions);
+  };
 
   useEffect(() => {
     void bootstrapSession();
@@ -256,6 +278,67 @@ export default function ErpWorkspace({ onBackToWebsite, onOpenForeignBranch }: E
   };
 
   const activeLabel = NAV_ITEMS.find((i) => i.id === active)?.label ?? 'Dashboard';
+
+  if (DEMO_MODE && !sessionReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
+        <form
+          onSubmit={(event) => void handleDemoLogin(event)}
+          className="w-full max-w-md rounded-xl border border-line bg-surface p-6 shadow-2xl"
+        >
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+            Frontend-only demonstration
+          </p>
+          <h1 className="mt-2 text-xl font-bold text-ink">Demo Staff ERP Sign In</h1>
+          <p className="mt-2 text-sm text-muted">
+            This demo uses synthetic data only. Enter the demo credentials to continue.
+          </p>
+          {demoLoginError && (
+            <p role="alert" className="mt-4 rounded-lg bg-bad-bg px-3 py-2 text-sm text-bad-text">
+              {demoLoginError}
+            </p>
+          )}
+          <label className="mt-5 block text-sm font-medium text-ink-2" htmlFor="demo-admin-username">
+            Username
+          </label>
+          <input
+            id="demo-admin-username"
+            autoComplete="username"
+            value={demoUsername}
+            onChange={(event) => setDemoUsername(event.target.value)}
+            className="mt-1 w-full rounded-lg border border-line-strong bg-surface-alt px-3 py-2 text-sm text-ink"
+            required
+          />
+          <label className="mt-4 block text-sm font-medium text-ink-2" htmlFor="demo-admin-password">
+            Password
+          </label>
+          <input
+            id="demo-admin-password"
+            type="password"
+            autoComplete="current-password"
+            value={demoPassword}
+            onChange={(event) => setDemoPassword(event.target.value)}
+            className="mt-1 w-full rounded-lg border border-line-strong bg-surface-alt px-3 py-2 text-sm text-ink"
+            required
+          />
+          <p className="mt-2 text-xs text-muted">Demo credentials: admin / admin</p>
+          <button
+            type="submit"
+            className="mt-5 w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
+          >
+            Enter Demo ERP
+          </button>
+          <button
+            type="button"
+            onClick={onBackToWebsite}
+            className="mt-3 w-full rounded-lg border border-line-strong px-4 py-2.5 text-sm font-semibold text-ink-2 hover:bg-surface-hover"
+          >
+            Back to Website
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   if (sessionError) {
     return (
@@ -309,6 +392,11 @@ export default function ErpWorkspace({ onBackToWebsite, onOpenForeignBranch }: E
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {DEMO_MODE && (
+          <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-xs font-semibold text-amber-900 dark:text-amber-200">
+            DEMO MODE — synthetic sample data only; edits stay in this browser session.
+          </div>
+        )}
         <div className="flex items-center justify-between border-b border-line bg-header px-4 py-2 text-xs text-ink-3 sm:px-6">
           <span>Internal Operations & ERP Dashboard · All 10 Agency Modules</span>
           <button

@@ -19,6 +19,12 @@ import {
   portalGet,
   setCustomerToken,
 } from './lib/api';
+import {
+  DEMO_BOOKINGS,
+  DEMO_CUSTOMER,
+  DEMO_MODE,
+  DEMO_PORTAL_CATALOG,
+} from './lib/demoMode';
 import type {
   PortalBooking,
   PortalCatalogResponse,
@@ -56,8 +62,10 @@ export default function App() {
   const [loginMode, setLoginMode] = useState<'login' | 'register'>(() =>
     window.location.pathname.toLowerCase().startsWith('/register') ? 'register' : 'login'
   );
-  const [catalog, setCatalog] = useState<PortalCatalogResponse | null>(null);
-  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalog, setCatalog] = useState<PortalCatalogResponse | null>(() =>
+    DEMO_MODE ? DEMO_PORTAL_CATALOG : null
+  );
+  const [catalogLoading, setCatalogLoading] = useState(!DEMO_MODE);
   const [catalogError, setCatalogError] = useState('');
 
   // Navigation context
@@ -72,11 +80,15 @@ export default function App() {
   const [supportTab, setSupportTab] = useState<'about' | 'contact' | 'faq'>('about');
 
   // Customer account & booking history
-  const [customer, setCustomer] = useState<PortalCustomerUser | null>(null);
-  const [restoringSession, setRestoringSession] = useState<boolean>(() =>
-    Boolean(getStoredCustomerToken())
+  const [customer, setCustomer] = useState<PortalCustomerUser | null>(() =>
+    DEMO_MODE ? DEMO_CUSTOMER : null
   );
-  const [bookings, setBookings] = useState<PortalBooking[]>([]);
+  const [restoringSession, setRestoringSession] = useState<boolean>(() =>
+    !DEMO_MODE && Boolean(getStoredCustomerToken())
+  );
+  const [bookings, setBookings] = useState<PortalBooking[]>(() =>
+    DEMO_MODE ? [...DEMO_BOOKINGS] : []
+  );
   const [bookingsLoading, setBookingsLoading] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
@@ -119,6 +131,12 @@ export default function App() {
   };
 
   const loadCatalog = useCallback(async () => {
+    if (DEMO_MODE) {
+      setCatalog(DEMO_PORTAL_CATALOG);
+      setCatalogError('');
+      setCatalogLoading(false);
+      return;
+    }
     setCatalogLoading(true);
     setCatalogError('');
     try {
@@ -239,8 +257,8 @@ export default function App() {
 
   const handleLogout = () => {
     clearCustomerSession();
-    setCustomer(null);
-    setBookings([]);
+    setCustomer(DEMO_MODE ? DEMO_CUSTOMER : null);
+    setBookings(DEMO_MODE ? [...DEMO_BOOKINGS] : []);
     setLoginMode('login');
     navigateTo('home');
   };
@@ -306,6 +324,11 @@ export default function App() {
 
   const portalShell = (
     <div className="flex min-h-screen flex-col bg-canvas text-ink-2">
+      {DEMO_MODE && (
+        <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-xs font-semibold text-amber-900 dark:text-amber-200">
+          DEMO MODE — synthetic sample customers, hotels, tours, and bookings; changes are temporary.
+        </div>
+      )}
       {gmpQuotaExceeded && (
         <div className="sticky top-0 z-50 border-b border-warn-border/35 bg-warn-bg px-4 py-2.5 text-center text-xs text-warn-text shadow-sm md:text-sm">
           <span>

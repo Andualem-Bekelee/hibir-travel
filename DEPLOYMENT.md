@@ -31,20 +31,27 @@ The application already supports MongoDB, but it does not migrate the current `d
 
 Images uploaded by the app are stored under `data/uploads` on the server filesystem. MongoDB does not persist those files. Render's ordinary filesystem is ephemeral, so uploaded images need a persistent disk mounted for that data path or a separately approved object-storage change if they must survive service replacement.
 
-## 2. Connect the Vercel frontend
+## 2. Deploy a frontend-only demonstration on Vercel
+
+The frontend includes an opt-in demonstration mode that runs without the Express service. Set `VITE_DEMO_MODE=true` in the Vercel project's environment settings and deploy. The demo supplies synthetic customer, hotel, tour, and booking records in browser memory; customer visitors are admitted directly, and the staff ERP accepts the demo credentials `admin` / `admin`. Demo edits are temporary and do not reach a backend.
+
+Do not use demo mode to protect production data or as production authentication. The demo credentials are intentionally public in the frontend build. To restore the production integration, unset `VITE_DEMO_MODE` or set it to `false`, configure `VITE_API_URL` to the backend origin, and redeploy. The Express backend and its production authentication remain available and unchanged.
+
+## 3. Connect the Vercel frontend
 
 In the Vercel project's environment settings, add:
 
 | Variable | Value |
 | --- | --- |
+| `VITE_DEMO_MODE` | Set to `true` for the frontend-only demonstration. Leave unset or set to `false` when connecting to the production API. |
 | `VITE_API_URL` | The Render service's public origin, e.g. `https://your-service.onrender.com` (no `/api` suffix needed). |
 | `VITE_GOOGLE_MAPS_API_KEY` | Set only if the Maps features are used. Restrict this browser key to the Vercel website origins and required Google APIs. |
 
-`VITE_` variables are included in the public frontend build. Never put `MONGODB_URI`, `SESSION_SECRET`, or other server secrets in Vercel frontend variables. Set variables for each Vercel environment that needs them, then redeploy so Vite rebuilds with the new API URL.
+`VITE_` variables are included in the public frontend build. `VITE_API_URL` is not needed in demo mode. Never put `MONGODB_URI`, `SESSION_SECRET`, or other server secrets in Vercel frontend variables. Set variables for each Vercel environment that needs them, then redeploy so Vite rebuilds with the new frontend configuration.
 
 The frontend API helpers also resolve server-upload URLs against `VITE_API_URL`, while preserving the relative paths stored in existing records.
 
-## 3. CORS and verification
+## 4. CORS and verification
 
 `FRONTEND_ORIGINS` on Render must exactly match the Vercel production origin and any custom domain you use. Add a preview origin only if you deliberately want that exact origin to access production data. The API accepts the required JSON and bearer-token headers and handles browser preflight requests; it does not enable credentialed cookies.
 
